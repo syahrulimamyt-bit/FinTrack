@@ -40,9 +40,10 @@ jobs:
           from pathlib import Path
           p = Path('android/app/src/main/AndroidManifest.xml')
           s = p.read_text()
-          service = '''\n        <service android:name=".FinTrackNotificationListener" android:label="FinTrack Notification Reader" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" android:exported="true"><intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter></service>\n'''
+          service = '<service android:name=".FinTrackNotificationListener" android:label="FinTrack Notification Reader" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" android:exported="true"><intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter></service>'
           if 'FinTrackNotificationListener' not in s:
-              s = s.replace('<application', '<application' + service, 1)
+              import re
+              s = re.sub(r'(<application\\b[^>]*>)', lambda m: m.group(1) + service, s, count=1)
           p.write_text(s)
           PY
       - name: Build debug APK
